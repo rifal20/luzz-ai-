@@ -62,12 +62,38 @@ jobs:
           fi
           keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android | grep -E "SHA1:|SHA256:"
 
-      - name: Check Gradle wrapper & build Debug APK
+      - name: Check project files & build Debug APK
         shell: bash
         run: |
-          ls -la gradlew gradle/wrapper/
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          echo "=== Key project files ==="
+          ls -la gradlew gradle/wrapper/ app/google-services.json 2>&1 || true
+          ls -la app/src/main/res/drawable-nodpi/ app/src/main/res/font/ 2>&1 || true
+
+          if [ -x gradlew ] || [ -f gradlew ]; then
+            if [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+              echo "Using repository Gradle wrapper (./gradlew)."
+              chmod +x gradlew
+              ./gradlew :app:assembleDebug --no-daemon --stacktrace
+              exit 0
+            fi
+          fi
+
+          GRADLE_VERSION="9.3.1"
+          if [ -f gradle/wrapper/gradle-wrapper.properties ]; then
+            PARSED="$(sed -n 's/.*gradle-\([0-9.]*\)-bin\.zip.*/\1/p' gradle/wrapper/gradle-wrapper.properties | head -n 1)"
+            if [ -n "$PARSED" ]; then
+              GRADLE_VERSION="$PARSED"
+            fi
+          fi
+
+          echo "gradlew or gradle-wrapper.jar missing; downloading Gradle ${GRADLE_VERSION}..."
+          curl -fSL --retry 3 --retry-delay 2 \
+            "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" \
+            -o /tmp/gradle.zip
+          rm -rf /tmp/gradle-dist
+          mkdir -p /tmp/gradle-dist
+          unzip -q /tmp/gradle.zip -d /tmp/gradle-dist
+          "/tmp/gradle-dist/gradle-${GRADLE_VERSION}/bin/gradle" :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload LUZZ AI Debug APK Artifact
         uses: actions/upload-artifact@v4
