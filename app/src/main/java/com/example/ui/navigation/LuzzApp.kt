@@ -1,12 +1,17 @@
 package com.example.ui.navigation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
@@ -27,6 +32,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,6 +85,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.viewmodel.LuzzViewModel
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -97,7 +106,53 @@ private val bottomTabs = listOf(
 
 @Composable
 fun LuzzAppRoot() {
+    val context = LocalContext.current
+    val firebaseReady = remember(context) { FirebaseApp.getApps(context).isNotEmpty() }
     var showSplash by remember { mutableStateOf(true) }
+
+    if (showSplash) {
+        SplashScreen(onFinished = { showSplash = false })
+        return
+    }
+
+    if (!firebaseReady) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(ObsidianVoid)
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "LUZZ AI",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = ElectricCyan,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "Konfigurasi Firebase belum terpasang di build ini",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = TextPrimary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "File app/google-services.json tidak disertakan saat sinkronisasi ke GitHub. Tambahkan isinya ke GitHub Secret bernama GOOGLE_SERVICES_JSON lalu jalankan ulang build APK untuk mengaktifkan login Google, cloud sync, dan Gemini AI.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        return
+    }
+
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
 
     DisposableEffect(Unit) {
@@ -106,11 +161,6 @@ fun LuzzAppRoot() {
         }
         Firebase.auth.addAuthStateListener(listener)
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
-    }
-
-    if (showSplash) {
-        SplashScreen(onFinished = { showSplash = false })
-        return
     }
 
     val user = currentUser
@@ -125,7 +175,12 @@ fun LuzzAppRoot() {
                         val app = checkNotNull(this[APPLICATION_KEY]) {
                             "APPLICATION_KEY missing from CreationExtras"
                         }
-                        val databaseId = app.getString(R.string.firestore_database_id)
+                        val dbResId = app.resources.getIdentifier(
+                            "firestore_database_id",
+                            "string",
+                            app.packageName
+                        )
+                        val databaseId = if (dbResId != 0) app.getString(dbResId) else "(default)"
                         val db = FirebaseFirestore.getInstance(databaseId)
                         LuzzViewModel(
                             repository = LuzzRepository(db),

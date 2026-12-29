@@ -62,11 +62,26 @@ jobs:
           fi
           keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android | grep -E "SHA1:|SHA256:"
 
+      - name: Restore google-services.json from Secret (if set)
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ ! -f app/google-services.json ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Restored app/google-services.json from GOOGLE_SERVICES_JSON secret."
+          elif [ -f app/google-services.json ]; then
+            echo "app/google-services.json already exists in repository."
+          else
+            echo "WARNING: app/google-services.json is missing (set GitHub Secret GOOGLE_SERVICES_JSON to enable Firebase & Google Sign-In)."
+          fi
+
       - name: Check project files & build Debug APK
         shell: bash
         run: |
           echo "=== Key project files ==="
           ls -la gradlew gradle/wrapper/ app/google-services.json 2>&1 || true
+          ls -la app/src/main/res/values/ app/src/main/res/mipmap-xxxhdpi/ 2>&1 || true
           ls -la app/src/main/res/drawable-nodpi/ app/src/main/res/font/ 2>&1 || true
 
           if [ -x gradlew ] || [ -f gradlew ]; then
