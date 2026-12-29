@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">LUZZ AI</string>
+    <string name="accessibility_service_label">LUZZ AI Operator</string>
+    <string name="accessibility_service_description">Memungkinkan LUZZ AI membaca teks layar yang dapat diakses dan menjalankan navigasi dasar atas perintah serta izin Anda.</string>
+    <string name="notification_listener_label">LUZZ AI Asisten Notifikasi</string>
+    <string name="voice_service_channel_name">Sesi Suara LUZZ AI</string>
+    <string name="voice_service_channel_desc">Menampilkan status aktif saat layanan pendengaran suara LUZZ AI dijalankan.</string>
+    <string name="voice_service_notification_title">LUZZ AI siap mendengarkan</string>
+    <string name="voice_service_notification_text">Ketuk untuk kembali ke asisten suara atau hentikan kapan saja.</string>
+    <string name="cd_luzz_logo">Logo inti LUZZ AI</string>
+    <string name="cd_mic_button">Tombol mikrofon utama</string>
+    <string name="cd_back_button">Kembali</string>
+    <string name="cd_settings_button">Pengaturan</string>
+    <string name="cd_mt5_banner">Visualisasi chart trading MT5</string>
+    <string name="cd_voice_banner">Ilustrasi gelombang suara</string>
+    <string name="cd_send_message">Kirim pesan</string>
+    <string name="cd_stop_speaking">Hentikan suara asisten</string>
+</resources>

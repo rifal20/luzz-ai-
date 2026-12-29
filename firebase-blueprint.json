@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna LUZZ AI dan preferensi asisten pribadi",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID pemilik dokumen"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nama tampilan pengguna"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email akun Google (opsional, PII terisolasi ke pemilik)"
+        },
+        "aiProviderMode": {
+          "type": "string",
+          "enum": ["FIREBASE_GEMINI", "CUSTOM_KEY_INFO"],
+          "description": "Mode penyedia AI aktif"
+        },
+        "preferredModel": {
+          "type": "string",
+          "enum": ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.8-flash"],
+          "description": "Model Gemini pilihan pengguna"
+        },
+        "ttsEnabled": {
+          "type": "boolean",
+          "description": "Aktifkan balasan suara Text-to-Speech"
+        },
+        "ttsSpeechRate": {
+          "type": "number",
+          "description": "Kecepatan bicara TTS (0.5 - 2.0)"
+        },
+        "wakePhraseEnabled": {
+          "type": "boolean",
+          "description": "Aktifkan pemantauan frasa Hai LUZZ saat layanan aktif"
+        },
+        "onboardingDone": {
+          "type": "boolean",
+          "description": "Status penyelesaian onboarding"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat dibuat (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat diperbarui (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["userId", "displayName", "aiProviderMode", "preferredModel", "ttsEnabled", "ttsSpeechRate", "wakePhraseEnabled", "onboardingDone", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Riwayat pesan chat dan suara LUZZ AI",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant", "system"],
+          "description": "Pengirim pesan"
+        },
+        "text": {
+          "type": "string",
+          "description": "Isi pesan"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["chat", "voice", "whatsapp", "mt5", "agent"],
+          "description": "Saluran interaksi"
+        },
+        "modelUsed": {
+          "type": "string",
+          "description": "Nama model AI yang menghasilkan jawaban (opsional)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat dibuat (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat diperbarui (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["role", "text", "channel", "createdAt", "updatedAt"]
+    },
+    "AgentTaskRecord": {
+      "title": "AgentTaskRecord",
+      "description": "Riwayat eksekusi tugas agen otonom LUZZ AI",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Judul singkat tugas"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Perintah asli pengguna"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED", "CANCELLED"],
+          "description": "Status pelaksanaan tugas"
+        },
+        "steps": {
+          "type": "array",
+          "description": "Daftar langkah eksekusi terstruktur (maks 20 item)"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Ringkasan hasil eksekusi"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat dibuat (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat diperbarui (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["title", "prompt", "status", "steps", "summary", "createdAt", "updatedAt"]
+    },
+    "Mt5AnalysisRecord": {
+      "title": "Mt5AnalysisRecord",
+      "description": "Riwayat analisis teknikal chart MT5 berbasis AI vision",
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "description": "Simbol instrumen mis. XAUUSD"
+        },
+        "timeframe": {
+          "type": "string",
+          "enum": ["M1", "M5", "M15", "M30", "H1", "H4", "D1"],
+          "description": "Timeframe chart"
+        },
+        "trend": {
+          "type": "string",
+          "description": "Arah tren utama"
+        },
+        "marketStructure": {
+          "type": "string",
+          "description": "Analisis struktur pasar"
+        },
+        "supportLevels": {
+          "type": "string",
+          "description": "Area support potensial"
+        },
+        "resistanceLevels": {
+          "type": "string",
+          "description": "Area resistance potensial"
+        },
+        "supplyDemandZones": {
+          "type": "string",
+          "description": "Zona supply dan demand"
+        },
+        "liquidityNotes": {
+          "type": "string",
+          "description": "Catatan liquidity sweep dan potensi breakout"
+        },
+        "entryZone": {
+          "type": "string",
+          "description": "Zona potensi entry (bukan sinyal otomatis)"
+        },
+        "stopLossZone": {
+          "type": "string",
+          "description": "Zona referensi stop loss"
+        },
+        "takeProfitZone": {
+          "type": "string",
+          "description": "Zona referensi take profit"
+        },
+        "invalidation": {
+          "type": "string",
+          "description": "Kondisi invalidasi dan ketidakpastian"
+        },
+        "confidence": {
+          "type": "string",
+          "description": "Tingkat keyakinan visual"
+        },
+        "disclaimer": {
+          "type": "string",
+          "description": "Penafian risiko finansial"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat dibuat (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat diperbarui (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "symbol",
+        "timeframe",
+        "trend",
+        "marketStructure",
+        "supportLevels",
+        "resistanceLevels",
+        "supplyDemandZones",
+        "liquidityNotes",
+        "entryZone",
+        "stopLossZone",
+        "takeProfitZone",
+        "invalidation",
+        "confidence",
+        "disclaimer",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil dan preferensi terisolasi per pengguna"
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Riwayat percakapan chat dan suara per pengguna"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/AgentTaskRecord" },
+      "description": "Riwayat eksekusi tugas agen otonom per pengguna"
+    },
+    "/users/{userId}/mt5_analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/Mt5AnalysisRecord" },
+      "description": "Riwayat analisis chart MT5 per pengguna"
+    }
+  }
+}
